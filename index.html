@@ -3431,7 +3431,7 @@ window.SHINTO_ADDITIONS_LOCKED = {"v":1,"iter":300000,"salt":"m2p/mbvacLGFWUm4Xc
 })();
 
 </script>
-<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=ac66269ca5";</script>
+<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=aec1da1870";</script>
 <script>
 /* 関係の資料と信頼の段階（research/evidence.mjs が作る。手で書き換えない）
  * SHINTO_EVIDENCE.pairs["a>b"] = { g: 段階 A〜D, n: 資料の数 } / thin = [[古い人, 新しい人, 段階]] … まだ線のない細いつながり
@@ -4088,7 +4088,16 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     ["https://ndlsearch.ndl.go.jp/books/R100000002-I000000868203","futabateishimei","二葉亭四迷",1909,"浮雲",1950,"岩波文庫版"],
     ["https://ndlsearch.ndl.go.jp/books/R100000002-I000001764699","futabateishimei","二葉亭四迷",1909,"浮雲・あいびき",1985,"ほるぷ出版版"],
   ].map(([url, ...definition]) => [url, definition]));
+  // A verified distinction between the date written at the end of a text and the date of the held edition.
+  const verifiedWorkTiming = Object.freeze({"id":"haruniwa","name":"本居春庭","birth":1763,"death":1828,"title":"詞八衢","year":1806,"kind":"書","originalSource":"https://kotobank.jp/word/本居春庭-16927","ref":"https://dglb01.ninjal.ac.jp/ninjaldl/bunken.php?title=kotobanoyatimata","yearText":"本文末の年記（旧暦3月）","imprintText":"国立国語研究所蔵本の刊記は1808年春","sourceLabel":"国語研蔵本の画像"});
+  const workTimingNote = (person, t, kind, y, url) => {
+    const x = verifiedWorkTiming;
+    return person?.id === x.id && person.n === x.name && person.b === x.birth && person.d === x.death &&
+      t === x.title && kind === x.kind && y === x.year && url === x.originalSource ? x : null;
+  };
   const workText = (who, t, kind, person, y, url) => {
+    const timing = workTimingNote(person, t, kind, y, url);
+    if (timing) return `${who}『${t}』${timing.yearText}。${timing.imprintText}。`;
     const edition = kind === "書" && datedEditions.get(url);
     if (edition) {
       const [id, name, death, title, year, label] = edition;
@@ -4916,7 +4925,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     stars, pinnedNames, shown, shownSet, unlock, resetFound, setDiscover, foundCount, starCount, isFound: (id) => found.has(id), foundLog, latestFound,
     evidenceOf, loadEvidenceSrc, pairKey, thinEdges, thinOf, kinOf, KIN_VALUES, facetOf, FX, EV,
     toggleCond, clearConds, hasCond, PRESETS, applyPreset, GRADES, GRADE,
-    get TS() { return TS; }, setScaleMode, setRowFactors, rowsChanged, saveRows, resetRows, bandAt, reignText, eraAt, fmtYear, representativeYear(n) { return n.myth ? "神代" : fmtYear(n.fl) + (n.flEdition ? "年刊" : ""); }, lifeText, emperorLabel, wareki, chronoOf,
+    get TS() { return TS; }, setScaleMode, setRowFactors, rowsChanged, saveRows, resetRows, bandAt, reignText, eraAt, fmtYear, representativeYear(n) { return n.myth ? "神代" : fmtYear(n.fl) + (n.flEdition ? "年刊" : ""); }, lifeText, emperorLabel, wareki, chronoOf, workTimingNote,
     chronoText: { finishClause, tidy, dropYear }, // research/chrono_extra.mjs が事典の句の終わりをそろえるのに使う
     emperors, bands, ERAS, NORTHERN, views: {}
   };
@@ -6020,7 +6029,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     const inLaws = rels.filter((e) => e.type === "inseki");
     const ins = rels.filter((e) => e.type !== "inseki" && e.t === p.id).sort(SG.edgeOrder);
     const outs = rels.filter((e) => e.type !== "inseki" && e.s === p.id).sort(SG.edgeOrder);
-    const works = (p.w || []).map(([t, y, kind, url]) => `<li>${kind === "論文" ? "「" + E(t) + "」" : "『" + E(t) + "』"}${y != null ? `<span class="rt num">${SG.fmtYear(y)}</span>` : ""}${kind && kind !== "書" ? ` <span class="conf">${E(kind)}</span>` : ""}${url ? ` <a class="rt" href="${E(url)}" target="_blank" rel="noopener">出典</a>` : ""}</li>`).join("");
+    const works = (p.w || []).map(([t, y, kind, url]) => { const timing = SG.workTimingNote(p, t, kind, y, url); return `<li>${kind === "論文" ? "「" + E(t) + "」" : "『" + E(t) + "』"}${y != null ? `<span class="rt num">${SG.fmtYear(y)}</span>` : ""}${kind && kind !== "書" ? ` <span class="conf">${E(kind)}</span>` : ""}${url ? ` <a class="rt" href="${E(url)}" target="_blank" rel="noopener">出典</a>` : ""}${timing ? ` ${E(timing.yearText)}。${E(timing.imprintText)}。 ${sourceAnchor(timing.sourceLabel, timing.ref)}` : ""}</li>`; }).join("");
     const kicker = p.myth ? "人物・神代" : p.emperor ? (p.northern ? "天皇・北朝" : `天皇・第${p.emp.join("・")}代`) : p.royal ? `皇族・${SG.eraAt(p.fl)}時代` : `人物・${SG.eraAt(p.fl)}時代`;
     return `
       <div class="c-kicker">${E(kicker)}</div>
