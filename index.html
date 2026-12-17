@@ -3431,7 +3431,7 @@ window.SHINTO_ADDITIONS_LOCKED = {"v":1,"iter":300000,"salt":"XdhdK1cpWIY24ohoFF
 })();
 
 </script>
-<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=13c6a9b3f3";</script>
+<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=cde98296f1";</script>
 <script>
 /* 関係の資料と信頼の段階（research/evidence.mjs が作る。手で書き換えない）
  * SHINTO_EVIDENCE.pairs["a>b"] = { g: 段階 A〜D, n: 資料の数 } / thin = [[古い人, 新しい人, 段階]] … まだ線のない細いつながり
@@ -4068,6 +4068,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
   };
   // 書誌で特定した版の年だけを区別。人・書名・没年・西暦・書誌URLのどれかが変われば再判定する。
   const datedEditions = new Map([
+    ["https://ndlsearch.ndl.go.jp/books/R100000039-I1143879","wadahidematsu","和田英松",1937,"今鏡：畠山本",1938,"下巻・校訂活字版、和田英松校訂。大塚巧藝社、1938年10月20日発行（10月15日印刷）。没後刊・非売品","下巻の標題",1865,[["下巻の標題","https://dl.ndl.go.jp/pid/1143887/1/2"],["下巻の奥付","https://dl.ndl.go.jp/pid/1143887/1/116"]]],
     ["https://codh.rois.ac.jp/pmjt/iiif/200020137/200020137_00090.tif/full/1510,/0/default.jpg","nobutomo","伴信友",1846,"比古婆衣",1847,"初編（第1・2巻）、発行書肆・菱屋正治郎、弘化4年初冬新刻","初編の刊記",1773],
     ["https://dl.ndl.go.jp/pid/1046942/1/267","kitasadakichi","喜田貞吉",1939,"法隆寺論攷",1940,"喜田貞吉選集第1、喜田新六編・地人書館、1940年9月5日","奥付",1871],
     ["https://dl.ndl.go.jp/pid/965914/1/379","uchidaginzou","内田銀蔵",1919,"日本経済史の研究",1921,"上巻（遺稿全集第1輯）、原勝郎校訂・同文館、1921年3月15日","上巻奥付",1872],
@@ -4326,7 +4327,10 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
       const edition = datedEditionOf(person, t, kind, y, url);
       const count = rows.length;
       add(y, rowKind, workText(name, t, kind, person, y, url, edition));
-      if (rows.length > count && edition?.[6]) rows[count].editionSource = {label: edition[6], url};
+      if (rows.length > count && edition?.[6]) {
+        const [[label, ref], ...also] = edition[8] || [[edition[6], url]];
+        rows[count].editionSource = {label, url: ref, ...(also.length ? {also} : {})};
+      }
     };
     (p.w || []).forEach(work => { const [t, y, kind] = work; if (y != null) addDatedWork("own", who, p, work); else undated.push(workText(who, t, kind)); });
     const mine = lifeSpan(p);
@@ -6011,7 +6015,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     const waHtml = (wa) => /・|（北朝/.test(wa) ? String(wa).split(/(?<=・)|(?=（)/).map((s) => `<span>${E(s)}</span>`).join("") : E(wa);
     // 事典・ウィキペディアから取った行には、出どころを小さく添える
     const dsrc = (r) => r.kind === "dict" ? `<span class="c-dsrc">${r.src === "plus" ? "事典" : "ウィキペディア"}</span>` : "";
-    const tr = (r) => `<tr class="k-${r.kind}"><td class="wa">${waHtml(r.wa)}</td><td class="num">${E(SG.fmtYear(r.y))}</td><td>${tl(r.text)}${dsrc(r)}${r.editionSource ? " <span style=white-space:nowrap>" + sourceAnchor(r.editionSource.label, r.editionSource.url) + "</span>" : ""}</td></tr>`;
+    const tr = (r) => `<tr class="k-${r.kind}"><td class="wa">${waHtml(r.wa)}</td><td class="num">${E(SG.fmtYear(r.y))}</td><td>${tl(r.text)}${dsrc(r)}${r.editionSource ? [[r.editionSource.label, r.editionSource.url], ...(r.editionSource.also || [])].map(([label, url]) => " <span style=white-space:nowrap>" + sourceAnchor(label, url) + "</span>").join("") : ""}</td></tr>`;
     const UN = 8;
     const und = c.undated.slice(0, UN).map((t) => `<tr class="k-own"><td class="wa">年代不詳</td><td class="num">-</td><td>${tl(t)}</td></tr>`).join("")
       + (c.undated.length > UN ? `<tr class="k-own"><td class="wa">年代不詳</td><td class="num">-</td><td>ほか ${c.undated.length - UN} 件（著作・業績の欄）</td></tr>` : "");
