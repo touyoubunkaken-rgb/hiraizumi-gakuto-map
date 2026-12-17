@@ -3431,7 +3431,7 @@ window.SHINTO_ADDITIONS_LOCKED = {"v":1,"iter":300000,"salt":"XdhdK1cpWIY24ohoFF
 })();
 
 </script>
-<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=cde98296f1";</script>
+<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=5c581022ca";</script>
 <script>
 /* 関係の資料と信頼の段階（research/evidence.mjs が作る。手で書き換えない）
  * SHINTO_EVIDENCE.pairs["a>b"] = { g: 段階 A〜D, n: 資料の数 } / thin = [[古い人, 新しい人, 段階]] … まだ線のない細いつながり
@@ -4068,6 +4068,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
   };
   // 書誌で特定した版の年だけを区別。人・書名・没年・西暦・書誌URLのどれかが変われば再判定する。
   const datedEditions = new Map([
+    ["https://ndlsearch.ndl.go.jp/books/R100000002-I000000909544","wadahidematsu","和田英松",1937,"栄華物語詳解",1899,null,"標題紙",1865,[["標題紙","https://dl.ndl.go.jp/pid/992162/1/2"],["緒言（6頁）","https://dl.ndl.go.jp/pid/992162/1/5"]],{"kind":"series-start","volume":"巻一","date":"1899年1月27日","credit":"和田英松・佐藤球","publisher":"明治書院","range":"1899〜1907年"}],
     ["https://ndlsearch.ndl.go.jp/books/R100000039-I1143879","wadahidematsu","和田英松",1937,"今鏡：畠山本",1938,"下巻・校訂活字版、和田英松校訂。大塚巧藝社、1938年10月20日発行（10月15日印刷）。没後刊・非売品","下巻の標題",1865,[["下巻の標題","https://dl.ndl.go.jp/pid/1143887/1/2"],["下巻の奥付","https://dl.ndl.go.jp/pid/1143887/1/116"]]],
     ["https://codh.rois.ac.jp/pmjt/iiif/200020137/200020137_00090.tif/full/1510,/0/default.jpg","nobutomo","伴信友",1846,"比古婆衣",1847,"初編（第1・2巻）、発行書肆・菱屋正治郎、弘化4年初冬新刻","初編の刊記",1773],
     ["https://dl.ndl.go.jp/pid/1046942/1/267","kitasadakichi","喜田貞吉",1939,"法隆寺論攷",1940,"喜田貞吉選集第1、喜田新六編・地人書館、1940年9月5日","奥付",1871],
@@ -4105,12 +4106,16 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     const edition = kind === "書" && datedEditions.get(url);
     if (!edition) return null;
     const [id, name, death, title, year, , , birth] = edition;
-    return person?.id === id && person.n === name && person.d === death && t === title && y === year && y > death &&
-      (birth == null || person.b === birth) ? edition : null;
+    return person?.id === id && person.n === name && person.d === death && t === title && y === year &&
+      (y > death || edition[9]?.kind === "series-start") && (birth == null || person.b === birth) ? edition : null;
   };
   const workText = (who, t, kind, person, y, url, edition = datedEditionOf(person, t, kind, y, url)) => {
     const timing = workTimingNote(person, t, kind, y, url);
     if (timing) return `${who}『${t}』${timing.yearText}。${timing.imprintText}。`;
+    if (edition?.[9]?.kind === "series-start") {
+      const s = edition[9];
+      return `『${t}』${s.volume}を刊行（${s.date}、緒言による）。${s.credit}の共著。${s.publisher}から${s.range}にわたって刊行。`;
+    }
     if (edition) return `${who}『${t}』（${edition[5]}）この版を刊行`;
     const k = kind || "書";
     if (k === "論文") return `${who}「${t}」発表`;
