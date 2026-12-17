@@ -3431,7 +3431,7 @@ window.SHINTO_ADDITIONS_LOCKED = {"v":1,"iter":300000,"salt":"0Qsjvfm1q75sRpmxXT
 })();
 
 </script>
-<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=88162b62a4";</script>
+<script>window.SHINTO_EVIDENCE_SRC_URL = "ev-src.json?v=08d80b3664";</script>
 <script>
 /* 関係の資料と信頼の段階（research/evidence.mjs が作る。手で書き換えない）
  * SHINTO_EVIDENCE.pairs["a>b"] = { g: 段階 A〜D, n: 資料の数 } / thin = [[古い人, 新しい人, 段階]] … まだ線のない細いつながり
@@ -4063,7 +4063,20 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     if (e.type === "koen") return oid === e.s ? "後援者" : "後援を受けた人"; // 「主君・家臣」は賓師（朱舜水）や、主君がほかにいる人（直江兼続と豊臣秀吉）に合わないので付けない
     return routeRole(e, oid) || EDGE_TYPES[e.type].label.replace(/（.*）/, "");
   };
-  const workText = (who, t, kind) => {
+  // 書誌で特定した版の年だけを区別。人・書名・没年・西暦・書誌URLのどれかが変われば再判定する。
+  const datedEditions = new Map([
+    ["https://ndlsearch.ndl.go.jp/books/R100000002-I000001215866","inoe","井上哲次郎",1944,"井上哲次郎自伝",1973,"富山房版"],
+    ["https://ndlsearch.ndl.go.jp/books/R100000002-I000004079990","inoe","井上哲次郎",1944,"井上哲次郎集",2003,"第1巻・クレス出版版"],
+    ["https://ndlsearch.ndl.go.jp/books/R100000002-I000000868203","futabateishimei","二葉亭四迷",1909,"浮雲",1950,"岩波文庫版"],
+    ["https://ndlsearch.ndl.go.jp/books/R100000002-I000001764699","futabateishimei","二葉亭四迷",1909,"浮雲・あいびき",1985,"ほるぷ出版版"],
+  ].map(([url, ...definition]) => [url, definition]));
+  const workText = (who, t, kind, person, y, url) => {
+    const edition = kind === "書" && datedEditions.get(url);
+    if (edition) {
+      const [id, name, death, title, year, label] = edition;
+      if (person?.id === id && person.n === name && person.d === death && t === title && y === year && y > death)
+        return `${who}『${t}』（${label}）この版を刊行`;
+    }
     const k = kind || "書";
     if (k === "論文") return `${who}「${t}」発表`;
     if (/^(編|編修|叢書（編）)$/.test(k)) return `${who}『${t}』編纂`;
@@ -4274,7 +4287,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
     if (p.emperor) (p.reigns || []).forEach(([a]) => add(a, "own", `${who}、即位`));
     if (p.d != null) { add(p.d, "own", `${who}、${p.emperor ? "崩御" : "没"}${p.da ? "（推定の年）" : ""}`); if (X.d && rows.length) rows[rows.length - 1].waFix = X.d.wa; }
     const undated = [];
-    (p.w || []).forEach(([t, y, kind]) => { if (y != null) add(y, "own", workText(who, t, kind)); else undated.push(workText(who, t, kind)); });
+    (p.w || []).forEach(([t, y, kind, url]) => { if (y != null) add(y, "own", workText(who, t, kind, p, y, url)); else undated.push(workText(who, t, kind)); });
     const mine = lifeSpan(p);
     const ownSpan = [mine[0], Number.isFinite(mine[1]) ? mine[1] + 150 : mine[1]];
     // 行の頭の主語が行の名と同じ人なら外す（「烏丸光広（門人）：烏丸光広は細川幽斎から…」→「細川幽斎から…」）。札の本人が主語のときは残す
@@ -4358,7 +4371,7 @@ window.SHINTO_CHRONO_EXTRA = {"kamatari":{"ev":[[669,"山科の御猟場に狩�
       if (!o || o.isOrg) return;
       const role = chronoRole(e, oid);
       (o.w || []).filter(([, y]) => y != null && y >= lo && y <= hi).sort((a, b) => a[1] - b[1]).slice(0, 2)
-        .forEach(([t, y, kind]) => add(y, "rel", workText(`${o.n}${role ? "（" + role + "）" : ""}`, t, kind)));
+        .forEach(([t, y, kind, url]) => add(y, "rel", workText(`${o.n}${role ? "（" + role + "）" : ""}`, t, kind, o, y, url)));
     });
     const ORDER = { own: 0, edge: 1, dict: 2, rel: 3 };
     rows.sort((a, b) => a.y - b.y || ORDER[a.kind] - ORDER[b.kind]);
